@@ -1,19 +1,22 @@
 package com.chess.JChess.logic.board;
 
-
-public record HexPosition(int x, int y, int z) {
+public record HexPosition(int q, int r, int s) {
 
     public HexPosition {
-        if (x + y + z != 0) {
-            throw new IllegalArgumentException("Invalid cube coordinate: x + y + z must equal 0");
+        if (q + r + s != 0) {
+            throw new IllegalArgumentException("Invalid cube coordinate: q + r + s must equal 0");
         }
     }
 
     public HexPosition add(HexPosition other) {
         return new HexPosition(
-                this.x + other.x(),
-                this.y + other.y(),
-                this.z + other.z()
+                this.q + other.q(),
+                this.r + other.r(),
+                this.s + other.s()
         );
+    }
+
+    public String key() {
+        return q + "," + r + "," + s;
     }
 }

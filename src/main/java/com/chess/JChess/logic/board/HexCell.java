@@ -1,30 +1,25 @@
 package com.chess.JChess.logic.board;
 
-import com.chess.JChess.model.Piece;
+import com.chess.JChess.logic.pieces.BasePiece;
+import lombok.Setter;
 
 public class HexCell {
 
     private final HexPosition position;
-    private Piece piece;
+    // FIXED
+    @Setter
+    private BasePiece piece; // FIXED
 
     public HexCell(HexPosition position) {
         this.position = position;
-        this.piece = null;
     }
 
     public HexPosition getPosition() {
         return position;
     }
 
-    public Piece getPiece() {
+    public BasePiece getPiece() {  // FIXED
         return piece;
     }
 
-    public void setPiece(Piece piece) {
-        this.piece = piece;
-    }
-
-    public boolean isOccupied() {
-        return piece != null;
-    }
 }
