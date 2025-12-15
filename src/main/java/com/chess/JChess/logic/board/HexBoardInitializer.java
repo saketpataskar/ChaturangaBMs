@@ -2,7 +2,6 @@ package com.chess.JChess.logic.board;
 
 import com.chess.JChess.logic.pieces.*;
 import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.PieceType;
 
 public class HexBoardInitializer {
 
@@ -13,43 +12,45 @@ public class HexBoardInitializer {
     }
 
     public void initialize() {
-        // We define the setup for WHITE (assumed to be at the "bottom" South).
-        // Then we automatically place BLACK and GOLD by rotating the coordinates.
-
         setupSymmetricPieces();
     }
 
     private void setupSymmetricPieces() {
-        int rBack = board.getRadius();      // Now 7
-        int rPawn = board.getRadius() - 1;  // Now 6
+        int rBack = board.getRadius();       // 7
+        int rPawn1 = board.getRadius() - 1;  // 6 (First row of pawns)
+        int rPawn2 = board.getRadius() - 2;  // 5 (Second row of pawns)
 
-        // Range will now be -7 to 0 (8 tiles)
-        int qStart = -board.getRadius();
-        int qEnd = 0;
-
-        for (int q = qStart; q <= qEnd; q++) {
+        // --- Loop 1: Back Rank and First Pawn Rank ---
+        // The 'q' range for these ranks is from -7 to 1
+        for (int q = -board.getRadius(); q <= 1; q++) {
             int sBack = -q - rBack;
-            int sPawn = -q - rPawn;
+            int sPawn1 = -q - rPawn1;
 
-            // Place Pieces
+            // Place Main Pieces on the back rank
             placePieceSet(q, rBack, sBack, PieceColor.WHITE, 0);
             placePieceSet(q, rBack, sBack, PieceColor.BLACK, 1);
             placePieceSet(q, rBack, sBack, PieceColor.RED, 2);
 
-            // Place Pawns
-            placePawnRotated(q, rPawn, sPawn, PieceColor.WHITE, 0);
-            placePawnRotated(q, rPawn, sPawn, PieceColor.BLACK, 1);
-            placePawnRotated(q, rPawn, sPawn, PieceColor.RED, 2);
+            // Place the first row of pawns
+            placePawnRotated(q, rPawn1, sPawn1, PieceColor.WHITE, 0);
+            placePawnRotated(q, rPawn1, sPawn1, PieceColor.BLACK, 1);
+            placePawnRotated(q, rPawn1, sPawn1, PieceColor.RED, 2);
+        }
+
+        // --- Loop 2: Second Pawn Rank ---
+        // This rank is wider, so 'q' goes from -7 to 2
+        for (int q = -board.getRadius(); q <= 2; q++) {
+            int sPawn2 = -q - rPawn2;
+
+            // Place the second row of pawns
+            placePawnRotated(q, rPawn2, sPawn2, PieceColor.WHITE, 0);
+            placePawnRotated(q, rPawn2, sPawn2, PieceColor.BLACK, 1);
+            placePawnRotated(q, rPawn2, sPawn2, PieceColor.RED, 2);
         }
     }
 
     private void placePieceSet(int q, int r, int s, PieceColor color, int rotationSteps) {
-        // --- FIX: ADJUST OFFSET CALCULATION ---
-        // Old Logic: q + (6 / 2) = q + 3.  Range [-6,0] -> [-3, 3] (7 items)
-        // New Logic: q + (7 + 1) / 2 = q + 4. Range [-7,0] -> [-3, 4] (8 items)
-
         int centerOffset = q + 4;
-
         BasePiece piece = getMainPieceForOffset(centerOffset, color);
         if (piece != null) {
             placeRotated(q, r, s, piece, rotationSteps);
@@ -62,38 +63,20 @@ public class HexBoardInitializer {
 
     private void placeRotated(int q, int r, int s, BasePiece piece, int rotationSteps) {
         HexPosition pos = new HexPosition(q, r, s);
-
-        // Apply rotation 120 degrees per step
         for (int i = 0; i < rotationSteps; i++) {
             pos = rotate120(pos);
         }
-
+        // Only place the piece if the position is valid on the board
         if (board.isInsideBoard(pos)) {
             board.placePiece(pos, piece);
         }
     }
 
-    // Helper: Rotates a cube coordinate 120 degrees Clockwise
     private HexPosition rotate120(HexPosition p) {
-        // Logic: (q, r, s) -> (s, q, r) is a 120 degree rotation
         return new HexPosition(p.s(), p.q(), p.r());
     }
 
     private BasePiece getMainPieceForOffset(int offset, PieceColor color) {
-        // This maps the linear index of the back rank to actual Pieces.
-        // Adjust these indices based on exactly how you want your army arranged.
-        // Example for a standard setup:
-        // Rook, Knight, Bishop, Queen, King, Bishop, Knight, Rook
-
-        // Note: You might need to tweak "offset" values depending on your exact board radius.
-        // Assuming Radius 6, 'q' runs -6 to 0.
-        // -6: Rook
-        // -5: Knight
-        // -4: Bishop
-        // -3: Queen / King
-        // ...
-
-        // This switch is simpler than the "if" chain
         return switch (offset) {
             case -3 -> new RookPiece(color);
             case -2 -> new KnightPiece(color);
@@ -103,7 +86,7 @@ public class HexBoardInitializer {
             case 2  -> new BishopPiece(color);
             case 3  -> new KnightPiece(color);
             case 4  -> new RookPiece(color);
-            default -> null; // Empty spaces if board is wider than pieces
+            default -> null;
         };
     }
 }

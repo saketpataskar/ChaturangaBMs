@@ -29,21 +29,58 @@ public class QueenPiece extends BasePiece {
         return moves;
     }
 
+    // Inside QueenPiece.java
+
     @Override
     public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
-        // Check Rook logic (Straight)
-        boolean isStraight = (start.q() == end.q() || start.r() == end.r() || start.s() == end.s());
+        int dq = end.q() - start.q();
+        int dr = end.r() - start.r();
+        int ds = end.s() - start.s();
 
-        // Check Bishop logic (Diagonal)
-        int dq = Math.abs(start.q() - end.q());
-        int dr = Math.abs(start.r() - end.r());
-        int ds = Math.abs(start.s() - end.s());
-        boolean isDiagonal = (dq == dr && ds == dq + dr) ||
-                (dq == ds && dr == dq + ds) ||
-                (dr == ds && dq == dr + ds);
+        int stepQ = 0, stepR = 0, stepS = 0;
 
-        if (!isStraight && !isDiagonal) return false;
+        // --- 1. STRAIGHT LINE (Rook Logic) ---
+        if (dq == 0 || dr == 0 || ds == 0) {
+            if (dq == 0 && dr == 0 && ds == 0) return false;
 
-        return board.isPathClear(start, end);
+            if (dq != 0) stepQ = (dq > 0) ? 1 : -1;
+            if (dr != 0) stepR = (dr > 0) ? 1 : -1;
+            if (ds != 0) stepS = (ds > 0) ? 1 : -1;
+        }
+
+        // --- 2. DIAGONAL LINE (Bishop Logic) ---
+        else if (dq == dr || dq == ds || dr == ds) {
+            if (dq == dr) {
+                stepQ = (dq > 0) ? 1 : -1;
+                stepR = (dr > 0) ? 1 : -1;
+                stepS = (ds > 0) ? 2 : -2; // FIXED
+            } else if (dq == ds) {
+                stepQ = (dq > 0) ? 1 : -1;
+                stepS = (ds > 0) ? 1 : -1;
+                stepR = (dr > 0) ? 2 : -2; // FIXED
+            } else if (dr == ds) {
+                stepR = (dr > 0) ? 1 : -1;
+                stepS = (ds > 0) ? 1 : -1;
+                stepQ = (dq > 0) ? 2 : -2; // FIXED
+            }
+        }
+        else {
+            return false; // Not a valid move
+        }
+
+        // --- 3. Walk the Path ---
+        HexPosition current = start;
+        for (int i = 0; i < 20; i++) {
+            current = new HexPosition(
+                    current.q() + stepQ,
+                    current.r() + stepR,
+                    current.s() + stepS
+            );
+
+            if (current.equals(end)) return true;
+            if (board.isOccupied(current)) return false;
+        }
+
+        return false;
     }
 }

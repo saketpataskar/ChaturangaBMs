@@ -47,19 +47,60 @@ public class BishopPiece extends BasePiece {
         return moves;
     }
 
+    // Inside BishopPiece.java
+
     @Override
     public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
-        int dq = Math.abs(start.q() - end.q());
-        int dr = Math.abs(start.r() - end.r());
-        int ds = Math.abs(start.s() - end.s());
+        int dq = end.q() - start.q();
+        int dr = end.r() - start.r();
+        int ds = end.s() - start.s();
 
-        // Check if deltas are (x, x, 2x)
-        boolean isDiagonal = (dq == dr && ds == dq + dr) ||
-                (dq == ds && dr == dq + ds) ||
-                (dr == ds && dq == dr + ds);
+        int stepQ = 0, stepR = 0, stepS = 0;
 
-        if (!isDiagonal) return false;
+        // --- 1. Determine Diagonal Direction ---
+        // We match the sign of the delta. If ds > 0, we must step +2. If ds < 0, we step -2.
 
-        return board.isPathClear(start, end);
+        if (dq == dr) {
+            // q and r move 1 step, s moves 2 steps (opposing)
+            if (dq == 0) return false;
+            stepQ = (dq > 0) ? 1 : -1;
+            stepR = (dr > 0) ? 1 : -1;
+            stepS = (ds > 0) ? 2 : -2; // FIXED: Moves TOWARDS the target
+        }
+        else if (dq == ds) {
+            if (dq == 0) return false;
+            stepQ = (dq > 0) ? 1 : -1;
+            stepS = (ds > 0) ? 1 : -1;
+            stepR = (dr > 0) ? 2 : -2; // FIXED
+        }
+        else if (dr == ds) {
+            if (dr == 0) return false;
+            stepR = (dr > 0) ? 1 : -1;
+            stepS = (ds > 0) ? 1 : -1;
+            stepQ = (dq > 0) ? 2 : -2; // FIXED
+        }
+        else {
+            return false; // Not a valid diagonal
+        }
+
+        // --- 2. Check the Path ---
+        HexPosition current = start;
+
+        // Safety loop
+        for (int i = 0; i < 20; i++) {
+            current = new HexPosition(
+                    current.q() + stepQ,
+                    current.r() + stepR,
+                    current.s() + stepS
+            );
+
+            // Found destination?
+            if (current.equals(end)) return true;
+
+            // Blocked by any piece?
+            if (board.isOccupied(current)) return false;
+        }
+
+        return false;
     }
 }
