@@ -74,6 +74,11 @@ public class GameService {
         game.getBoard().placePiece(to, piece);
         game.getBoard().removePiece(from);
 
+        // Mark Pawn as Moved
+        if (piece instanceof com.chess.JChess.logic.pieces.PawnPiece) {
+            ((com.chess.JChess.logic.pieces.PawnPiece) piece).setHasMoved(true);
+        }
+
         // --- POST MOVE LOGIC ---
 
         // 5. Rotate Turn (White -> Black -> Red)

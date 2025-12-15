@@ -13,7 +13,7 @@ import java.util.List;
 
 public class PawnPiece extends BasePiece {
 
-    // 1. ADD THIS FIELD to track if the pawn has moved (for the double-step)
+    // Tracks if this specific pawn has ever moved
     @Getter @Setter
     private boolean hasMoved = false;
 
@@ -21,25 +21,43 @@ public class PawnPiece extends BasePiece {
         super(color, PieceType.PAWN);
     }
 
-    // This helper checks the field we just added
+    // Helper to check if it's the very first move
     public boolean isFirstMove() {
         return !hasMoved;
     }
 
     @Override
     public List<HexPosition> generateMoves(HexBoard board, HexPosition from) {
-        // (Your existing generateMoves code is fine, keeping it here)
         List<HexPosition> moves = new ArrayList<>();
+
+        // 1. Get Directions
         HexDirection forward = getForwardDirection();
         List<HexDirection> captures = getCaptureDirections();
 
+        // 2. CHECK SINGLE STEP
         HexPosition oneStep = from.add(forward.getVector());
+        boolean canMoveOneStep = false;
+
+        // Is the single step inside the board AND empty?
         if (board.isValidPosition(oneStep) && !board.isOccupied(oneStep)) {
             moves.add(oneStep);
+            canMoveOneStep = true;
         }
 
+        // 3. CHECK DOUBLE STEP (Crucial Logic)
+        // Must be: First Move + Single Step was clear + Double Step is empty
+        if (isFirstMove() && canMoveOneStep) {
+            HexPosition twoStep = oneStep.add(forward.getVector());
+
+            if (board.isValidPosition(twoStep) && !board.isOccupied(twoStep)) {
+                moves.add(twoStep); // <--- This adds the move to the "Allowed" list
+            }
+        }
+
+        // 4. CHECK CAPTURES
         for (HexDirection capDir : captures) {
             HexPosition target = from.add(capDir.getVector());
+            // Must be inside board + occupied by enemy
             if (board.isValidPosition(target)) {
                 if (board.isOccupied(target) &&
                         board.getPiece(target).getColor() != this.color) {
@@ -47,80 +65,31 @@ public class PawnPiece extends BasePiece {
                 }
             }
         }
+
         return moves;
     }
 
-    // --- REWRITTEN TO FIX ERRORS ---
+    // Keep your isValidMove for the frontend highlighting
     @Override
     public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
-        int distance = (Math.abs(start.q() - end.q()) + Math.abs(start.r() - end.r()) + Math.abs(start.s() - end.s())) / 2;
-        boolean isCapture = board.isOccupied(end);
-
-        // Use your EXISTING helper to get the vector
-        HexPosition forwardVector = getForwardDirection().getVector();
-
-        // 1. Simple Move (1 step forward, empty target)
-        if (distance == 1 && !isCapture) {
-            if (end.equals(start.add(forwardVector))) return true;
-        }
-
-        // 2. Double Move (2 steps forward, empty path, empty target, first move only)
-        if (distance == 2 && !isCapture && isFirstMove()) {
-            HexPosition step1 = start.add(forwardVector);
-            HexPosition step2 = step1.add(forwardVector);
-
-            // Must end at step2, and step1 must be empty
-            if (end.equals(step2) && !board.isOccupied(step1)) {
-                return true;
-            }
-        }
-
-        // 3. Capture (Diagonal Forward)
-        if (distance == 1 && isCapture) {
-            // Use your EXISTING capture directions helper
-            List<HexDirection> captureDirs = getCaptureDirections();
-
-            for (HexDirection dir : captureDirs) {
-                // Check if the 'end' position matches 'start + captureVector'
-                if (end.equals(start.add(dir.getVector()))) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        // Simple delegating to generateMoves ensures they NEVER disagree
+        List<HexPosition> allowed = generateMoves(board, start);
+        return allowed.contains(end);
     }
 
-    // --- Directions (Your existing code) ---
-
-// ... inside PawnPiece.java ...
-
-    // 1. Adjusted Forward Directions (Visual "Down/In" Logic)
     private HexDirection getForwardDirection() {
         return switch (color) {
-            case WHITE -> HexDirection.NORTH;      // Moves Up
-            case BLACK -> HexDirection.SOUTH;      // Moves Down (Fixes the "Sideways" issue)
-            case RED   -> HexDirection.SOUTH_WEST; // Moves Down-Left
+            case WHITE -> HexDirection.NORTH;
+            case BLACK -> HexDirection.SOUTH;
+            case RED   -> HexDirection.SOUTH_WEST;
         };
     }
 
-    // 2. Adjusted Capture Directions (The two front corners)
     private List<HexDirection> getCaptureDirections() {
         return switch (color) {
-            case WHITE -> List.of(
-                    HexDirection.NORTH_WEST,
-                    HexDirection.NORTH_EAST
-            );
-            case BLACK -> List.of(
-                    // Captures for "South" movement:
-                    HexDirection.SOUTH_WEST,
-                    HexDirection.SOUTH_EAST
-            );
-            case RED -> List.of(
-                    // Captures for "South-West" movement:
-                    HexDirection.NORTH_WEST, // Side
-                    HexDirection.SOUTH       // Down
-            );
+            case WHITE -> List.of(HexDirection.NORTH_WEST, HexDirection.NORTH_EAST);
+            case BLACK -> List.of(HexDirection.SOUTH_WEST, HexDirection.SOUTH_EAST);
+            case RED   -> List.of(HexDirection.NORTH_WEST, HexDirection.SOUTH);
         };
     }
 }
