@@ -1,0 +1,69 @@
+/* board.css */
+html, body, #root {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background-color: #1e1e1e; /* Dark background for the app */
+}
+
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* --- CELL STYLES --- */
+
+/* Base style for all cells */
+.cell polygon {
+    stroke: #555; /* Subtle grey border */
+    stroke-width: 0.5px;
+    transition: fill 0.2s;
+}
+
+/* The 3-Color Pattern */
+/* board.css */
+
+/* --- FORCE COLOR ASSIGNMENT --- */
+
+/* Top-Left Region (Where Black Pieces sit) -> Make this GREY */
+.cell.grid-color-0 polygon {
+    fill: #e0e0e0 !important;
+}
+
+
+.cell.grid-color-1 polygon {
+    fill: #888888 !important;
+}
+
+
+.cell.grid-color-2 polygon {
+    fill: #444444 !important;
+}
+
+
+.cell:hover polygon {
+    fill-opacity: 0.6;
+}
+.cell.selected polygon {
+    fill: #ffd700 !important;
+}
+.cell.valid-move polygon {
+    fill: #2e7d32 !important;
+}
+
+
+svg g text {
+    font-size: 0.25rem;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.cell.white text { fill: #ffffff !important; font-weight: bold; stroke: #000; stroke-width: 0.02rem;}
+.cell.black text { fill: #000000 !important; stroke: #fff; stroke-width: 0.02rem; }
+.cell.red text   { fill: #ff3333 !important; font-weight: bold; stroke: #500; stroke-width: 0.02rem;}
