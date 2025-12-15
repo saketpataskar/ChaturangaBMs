@@ -9,15 +9,17 @@ const Board = () => {
     const [selectedHex, setSelectedHex] = useState(null);
     const [validMoves, setValidMoves] = useState([]);
 
-    // Helper to determine the 3-color pattern based on coordinates
+
     const getCellColorClass = (q, r) => {
-        // This formula creates a repeating 3-color pattern
+        // Standard mathematical modulo for 3 groups
         const mod = (((q - r) % 3) + 3) % 3;
+
+        // We map these directly to NEW, UNIQUE class names
         switch (mod) {
-            case 0: return 'cell-white';
-            case 1: return 'cell-grey';
-            case 2: return 'cell-black';
-            default: return 'cell-grey';
+            case 0: return 'grid-color-0';
+            case 1: return 'grid-color-1';
+            case 2: return 'grid-color-2';
+            default: return 'grid-color-1';
         }
     };
 
