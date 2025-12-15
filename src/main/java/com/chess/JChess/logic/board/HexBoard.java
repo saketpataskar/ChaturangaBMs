@@ -11,12 +11,20 @@ public class HexBoard {
 
     @Getter
     private final int radius;
-    private final Map<String, HexCell> cells = new HashMap<>();
+
+    // Use HexPosition as key
+    private final Map<HexPosition, HexCell> cells = new HashMap<>();
 
     public HexBoard(int radius) {
         this.radius = radius;
         generateBoard();
     }
+
+    // --- ADDED THIS METHOD TO FIX THE ERROR ---
+    public Map<HexPosition, HexCell> getCells() {
+        return cells;
+    }
+    // ------------------------------------------
 
     private void generateBoard() {
         for (int q = -radius; q <= radius; q++) {
@@ -24,7 +32,7 @@ public class HexBoard {
                 int s = -q - r;
                 if (Math.abs(s) <= radius) {
                     HexPosition pos = new HexPosition(q, r, s);
-                    cells.put(pos.key(), new HexCell(pos));
+                    cells.put(pos, new HexCell(pos));
                 }
             }
         }
@@ -37,11 +45,11 @@ public class HexBoard {
     }
 
     public boolean isValidPosition(HexPosition pos) {
-        return cells.containsKey(pos.key());
+        return cells.containsKey(pos);
     }
 
     public HexCell getCell(HexPosition pos) {
-        return cells.get(pos.key());
+        return cells.get(pos);
     }
 
     public BasePiece getPiece(HexPosition pos) {
@@ -90,8 +98,37 @@ public class HexBoard {
                     piece != null ? piece.getColor() : null
             ));
         }
-
         return list;
     }
 
+    // Add this to your HexBoard.java or a utility class
+    public boolean isPathClear(HexPosition start, HexPosition end) {
+        int distance = (Math.abs(start.q() - end.q())
+                + Math.abs(start.r() - end.r())
+                + Math.abs(start.s() - end.s())) / 2;
+
+        int dq = end.q() - start.q();
+        int dr = end.r() - start.r();
+        int ds = end.s() - start.s();
+
+        // Normalize direction to -1, 0, or 1
+        int stepQ = Integer.compare(dq, 0); // moves closer to end q
+        int stepR = Integer.compare(dr, 0);
+        int stepS = Integer.compare(ds, 0);
+
+        // Sometimes straight lines on hex grids result in step being "2" or logic varying.
+        // A robust way for hex lerp (linear interpolation):
+        for (int i = 1; i < distance; i++) {
+            // Linear interpolation formula for hex grids
+            double t = (double) i / distance;
+            int q = (int) Math.round(start.q() + (end.q() - start.q()) * t);
+            int r = (int) Math.round(start.r() + (end.r() - start.r()) * t);
+            int s = (int) Math.round(start.s() + (end.s() - start.s()) * t);
+
+            if (isOccupied(new HexPosition(q, r, s))) {
+                return false; // Path blocked
+            }
+        }
+        return true;
+    }
 }

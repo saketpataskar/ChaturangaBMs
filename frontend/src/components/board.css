@@ -1,0 +1,53 @@
+/* ... keep your existing container styles ... */
+
+/* 1. Fix the Piece Size and Alignment */
+svg g text {
+    font-size: 0.25rem; /* Drastically smaller to fit the SVG coordinate system */
+    /* Alternatively, try: font-size: 4px; if rem doesn't work */
+
+    fill: #ffffff;      /* Make pieces white so they show on dark background */
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none; /* VERY IMPORTANT: Ensures clicks pass through the text to the hex */
+}
+
+/* 2. Style the Hexagons (The Cells) */
+.cell polygon {
+    fill: #333;       /* Dark grey hexes */
+    stroke: #555;     /* Lighter grey borders */
+    stroke-width: 0.5px;
+    transition: fill 0.2s;
+}
+
+/* 3. Hover Effect */
+.cell:hover polygon {
+    fill: #444;
+    cursor: pointer;
+}
+
+/* 4. Selection & Moves (Bright colors to stand out) */
+.cell.selected polygon {
+    fill: #ffd700 !important; /* Gold */
+}
+
+.cell.valid-move polygon {
+    fill: #2e7d32 !important; /* Green */
+    fill-opacity: 0.8;
+}
+
+.game-container {
+    display: flex;             /* This aligns everything to the center */
+    align-items: center;       /* Vertical center */
+    justify-content: center;   /* Horizontal center */
+    width: 100vw;
+    height: 100vh;
+    background-color: #1e1e1e; /* Dark background */
+    overflow: hidden;
+}
+/* 5. Optional: Different text colors for different players */
+.cell.white text { fill: #fff; font-weight: bold; }
+.cell.black text { fill: #aaa; stroke: #fff; stroke-width: 0.1px; } /* Grey with outline */
+.cell.red text {
+    fill: #ff3333 !important;
+    font-weight: bold;
+}

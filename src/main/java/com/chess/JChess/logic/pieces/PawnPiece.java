@@ -1,61 +1,111 @@
 package com.chess.JChess.logic.pieces;
 
-import com.chess.JChess.logic.board.*;
-import com.chess.JChess.model.*;
+import com.chess.JChess.logic.board.HexBoard;
+import com.chess.JChess.logic.board.HexDirection;
+import com.chess.JChess.logic.board.HexPosition;
+import com.chess.JChess.model.PieceColor;
+import com.chess.JChess.model.PieceType;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class PawnPiece extends BasePiece {
 
+    // 1. ADD THIS FIELD to track if the pawn has moved (for the double-step)
+    @Getter @Setter
+    private boolean hasMoved = false;
+
     public PawnPiece(PieceColor color) {
         super(color, PieceType.PAWN);
     }
 
-    private HexDirection forwardForColor() {
-        return switch (color) {
-            case WHITE -> HexDirection.SE;
-            case BLACK -> HexDirection.N;
-            case RED   -> HexDirection.SW;
-        };
-    }
-
-    private HexDirection[] captureDirsForColor() {
-        return switch (color) {
-            case WHITE -> new HexDirection[]{ HexDirection.E, HexDirection.S };
-            case BLACK -> new HexDirection[]{ HexDirection.NW, HexDirection.NE };
-            case RED   -> new HexDirection[]{ HexDirection.W, HexDirection.S };
-        };
+    // This helper checks the field we just added
+    public boolean isFirstMove() {
+        return !hasMoved;
     }
 
     @Override
     public List<HexPosition> generateMoves(HexBoard board, HexPosition from) {
-
+        // (Your existing generateMoves code is fine, keeping it here)
         List<HexPosition> moves = new ArrayList<>();
+        HexDirection forward = getForwardDirection();
+        List<HexDirection> captures = getCaptureDirections();
 
-        HexDirection forward = forwardForColor();
-        HexDirection[] captures = captureDirsForColor();
-
-        // Forward move
-        HexPosition oneStep = from.add(forward);
-
-        if (board.isValidPosition(oneStep) &&
-                !board.isOccupied(oneStep)) {
+        HexPosition oneStep = from.add(forward.getVector());
+        if (board.isValidPosition(oneStep) && !board.isOccupied(oneStep)) {
             moves.add(oneStep);
         }
 
-        // Captures
-        for (HexDirection cd : captures) {
-            HexPosition target = from.add(cd);
+        for (HexDirection capDir : captures) {
+            HexPosition target = from.add(capDir.getVector());
+            if (board.isValidPosition(target)) {
+                if (board.isOccupied(target) &&
+                        board.getPiece(target).getColor() != this.color) {
+                    moves.add(target);
+                }
+            }
+        }
+        return moves;
+    }
 
-            if (board.isValidPosition(target) &&
-                    board.isOccupied(target) &&
-                    board.getPiece(target).getColor() != this.color) {
+    // --- REWRITTEN TO FIX ERRORS ---
+    @Override
+    public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
+        int distance = (Math.abs(start.q() - end.q()) + Math.abs(start.r() - end.r()) + Math.abs(start.s() - end.s())) / 2;
+        boolean isCapture = board.isOccupied(end);
 
-                moves.add(target);
+        // Use your EXISTING helper to get the vector
+        HexPosition forwardVector = getForwardDirection().getVector();
+
+        // 1. Simple Move (1 step forward, empty target)
+        if (distance == 1 && !isCapture) {
+            if (end.equals(start.add(forwardVector))) return true;
+        }
+
+        // 2. Double Move (2 steps forward, empty path, empty target, first move only)
+        if (distance == 2 && !isCapture && isFirstMove()) {
+            HexPosition step1 = start.add(forwardVector);
+            HexPosition step2 = step1.add(forwardVector);
+
+            // Must end at step2, and step1 must be empty
+            if (end.equals(step2) && !board.isOccupied(step1)) {
+                return true;
             }
         }
 
-        return moves;
+        // 3. Capture (Diagonal Forward)
+        if (distance == 1 && isCapture) {
+            // Use your EXISTING capture directions helper
+            List<HexDirection> captureDirs = getCaptureDirections();
+
+            for (HexDirection dir : captureDirs) {
+                // Check if the 'end' position matches 'start + captureVector'
+                if (end.equals(start.add(dir.getVector()))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // --- Directions (Your existing code) ---
+
+    private HexDirection getForwardDirection() {
+        return switch (color) {
+            case WHITE -> HexDirection.NORTH;
+            case BLACK -> HexDirection.SOUTH_EAST;
+            case RED  -> HexDirection.SOUTH_WEST;
+        };
+    }
+
+    private List<HexDirection> getCaptureDirections() {
+        return switch (color) {
+            case WHITE -> List.of(HexDirection.DIAG_NORTH_WEST, HexDirection.DIAG_NORTH_EAST);
+            case BLACK -> List.of(HexDirection.DIAG_EAST, HexDirection.DIAG_SOUTH_WEST);
+            case RED  -> List.of(HexDirection.DIAG_SOUTH_EAST, HexDirection.DIAG_WEST);
+        };
     }
 }

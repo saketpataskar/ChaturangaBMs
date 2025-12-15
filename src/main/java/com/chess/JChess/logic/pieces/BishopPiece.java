@@ -1,21 +1,15 @@
 package com.chess.JChess.logic.pieces;
 
-import com.chess.JChess.logic.board.*;
-import com.chess.JChess.model.*;
+import com.chess.JChess.logic.board.HexBoard;
+import com.chess.JChess.logic.board.HexDirection;
+import com.chess.JChess.logic.board.HexPosition;
+import com.chess.JChess.model.PieceColor;
+import com.chess.JChess.model.PieceType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class BishopPiece extends BasePiece {
-
-    private static final HexDirection[][] DIAGONALS = {
-            {HexDirection.N,  HexDirection.NE},
-            {HexDirection.NE, HexDirection.SE},
-            {HexDirection.SE, HexDirection.S},
-            {HexDirection.S,  HexDirection.SW},
-            {HexDirection.SW, HexDirection.NW},
-            {HexDirection.NW, HexDirection.N}
-    };
 
     public BishopPiece(PieceColor color) {
         super(color, PieceType.BISHOP);
@@ -23,27 +17,49 @@ public class BishopPiece extends BasePiece {
 
     @Override
     public List<HexPosition> generateMoves(HexBoard board, HexPosition from) {
-
         List<HexPosition> moves = new ArrayList<>();
 
-        for (HexDirection[] pair : DIAGONALS) {
+        // Loop through the 6 DIAGONAL directions defined in our Enum
+        for (HexDirection dir : HexDirection.DIAGONAL) {
 
-            HexPosition cursor = from.add(pair[0]).add(pair[1]);
+            // Use the standard sliding logic, but with diagonal vectors
+            HexPosition current = from;
 
-            while (board.isValidPosition(cursor)) {
+            while (true) {
+                current = current.add(dir.getVector());
 
-                if (!board.isOccupied(cursor)) {
-                    moves.add(cursor);
-                } else {
-                    if (board.getPiece(cursor).getColor() != this.color)
-                        moves.add(cursor);
-                    break;
+                // 1. Off Board?
+                if (!board.isValidPosition(current)) break;
+
+                // 2. Occupied?
+                if (board.isOccupied(current)) {
+                    // Capture enemy?
+                    if (board.getPiece(current).getColor() != this.color) {
+                        moves.add(current);
+                    }
+                    break; // Blocked (either by friend or after capturing enemy)
                 }
 
-                cursor = cursor.add(pair[0]).add(pair[1]);
+                // 3. Empty?
+                moves.add(current);
             }
         }
-
         return moves;
+    }
+
+    @Override
+    public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
+        int dq = Math.abs(start.q() - end.q());
+        int dr = Math.abs(start.r() - end.r());
+        int ds = Math.abs(start.s() - end.s());
+
+        // Check if deltas are (x, x, 2x)
+        boolean isDiagonal = (dq == dr && ds == dq + dr) ||
+                (dq == ds && dr == dq + ds) ||
+                (dr == ds && dq == dr + ds);
+
+        if (!isDiagonal) return false;
+
+        return board.isPathClear(start, end);
     }
 }

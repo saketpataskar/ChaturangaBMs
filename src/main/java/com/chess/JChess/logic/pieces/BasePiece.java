@@ -1,12 +1,14 @@
 package com.chess.JChess.logic.pieces;
 
-import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.PieceType;
 import com.chess.JChess.logic.board.HexBoard;
 import com.chess.JChess.logic.board.HexPosition;
+import com.chess.JChess.model.PieceColor;
+import com.chess.JChess.model.PieceType;
+import lombok.Getter;
 
 import java.util.List;
 
+@Getter
 public abstract class BasePiece {
 
     protected final PieceColor color;
@@ -17,8 +19,8 @@ public abstract class BasePiece {
         this.type = type;
     }
 
-    public PieceColor getColor() { return color; }
-    public PieceType getType() { return type; }
-
+    // Abstract method that every piece must implement
     public abstract List<HexPosition> generateMoves(HexBoard board, HexPosition from);
+    // Inside BasePiece.java
+    public abstract boolean isValidMove(HexBoard board, HexPosition start, HexPosition end);
 }
