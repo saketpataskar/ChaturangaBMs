@@ -93,19 +93,34 @@ public class PawnPiece extends BasePiece {
 
     // --- Directions (Your existing code) ---
 
+// ... inside PawnPiece.java ...
+
+    // 1. Adjusted Forward Directions (Visual "Down/In" Logic)
     private HexDirection getForwardDirection() {
         return switch (color) {
-            case WHITE -> HexDirection.NORTH;
-            case BLACK -> HexDirection.SOUTH_EAST;
-            case RED  -> HexDirection.SOUTH_WEST;
+            case WHITE -> HexDirection.NORTH;      // Moves Up
+            case BLACK -> HexDirection.SOUTH;      // Moves Down (Fixes the "Sideways" issue)
+            case RED   -> HexDirection.SOUTH_WEST; // Moves Down-Left
         };
     }
 
+    // 2. Adjusted Capture Directions (The two front corners)
     private List<HexDirection> getCaptureDirections() {
         return switch (color) {
-            case WHITE -> List.of(HexDirection.DIAG_NORTH_WEST, HexDirection.DIAG_NORTH_EAST);
-            case BLACK -> List.of(HexDirection.DIAG_EAST, HexDirection.DIAG_SOUTH_WEST);
-            case RED  -> List.of(HexDirection.DIAG_SOUTH_EAST, HexDirection.DIAG_WEST);
+            case WHITE -> List.of(
+                    HexDirection.NORTH_WEST,
+                    HexDirection.NORTH_EAST
+            );
+            case BLACK -> List.of(
+                    // Captures for "South" movement:
+                    HexDirection.SOUTH_WEST,
+                    HexDirection.SOUTH_EAST
+            );
+            case RED -> List.of(
+                    // Captures for "South-West" movement:
+                    HexDirection.NORTH_WEST, // Side
+                    HexDirection.SOUTH       // Down
+            );
         };
     }
 }
