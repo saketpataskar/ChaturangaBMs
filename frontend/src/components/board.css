@@ -4,47 +4,57 @@ html, body, #root {
     padding: 0;
     height: 100%;
     overflow: hidden;
-    background-color: #1e1e1e; /* Dark background for the app */
+    background-color: #1e1e1e;
 }
+
 
 .game-container {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    flex-direction: row;
     width: 100vw;
     height: 100vh;
+    background-color: #1e1e1e;
 }
 
-/* --- CELL STYLES --- */
+.board-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    position: relative;
+}
 
-/* Base style for all cells */
+.sidebar {
+    width: 300px;
+    background-color: #252525;
+    border-left: 1px solid #333;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    color: #e0e0e0;
+    box-shadow: -4px 0 10px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+
+
 .cell polygon {
-    stroke: #555; /* Subtle grey border */
+    stroke: #555;
     stroke-width: 0.5px;
     transition: fill 0.2s;
 }
 
-/* The 3-Color Pattern */
-/* board.css */
-
-/* --- FORCE COLOR ASSIGNMENT --- */
-
-/* Top-Left Region (Where Black Pieces sit) -> Make this GREY */
 .cell.grid-color-0 polygon {
     fill: #e0e0e0 !important;
 }
-
 
 .cell.grid-color-1 polygon {
     fill: #888888 !important;
 }
 
-
 .cell.grid-color-2 polygon {
     fill: #444444 !important;
 }
-
 
 .cell:hover polygon {
     fill-opacity: 0.6;

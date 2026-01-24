@@ -24,8 +24,13 @@ public class GameService {
     private final Map<String, Game> activeGames = new ConcurrentHashMap<>();
     private final MoveGenerator moveGenerator = new MoveGenerator();
 
-    public Game createGame() {
+    public Game createGame(String whiteName, String blackName, String redName) {
         Game game = new Game();
+
+        game.setWhitePlayerName(whiteName);
+        game.setBlackPlayerName(blackName);
+        game.setRedPlayerName(redName);
+
         activeGames.put(game.getGameId(), game);
         return game;
     }

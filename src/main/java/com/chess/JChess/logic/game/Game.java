@@ -17,6 +17,10 @@ public class Game {
     private PieceColor currentTurn;
     private GameStatus status;
 
+    private String whitePlayerName;
+    private String blackPlayerName;
+    private String redPlayerName;
+
     public Game() {
         this.gameId = UUID.randomUUID().toString();
 
@@ -26,6 +30,9 @@ public class Game {
 
         // White always starts
         this.currentTurn = PieceColor.WHITE;
-        this.status = GameStatus.WAITING_FOR_PLAYERS; // Or IN_PROGRESS
+        this.status = GameStatus.WAITING_FOR_PLAYERS;
+        this.whitePlayerName = "White";
+        this.blackPlayerName = "Black";
+        this.redPlayerName = "Red";
     }
 }
