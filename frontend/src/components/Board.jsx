@@ -65,7 +65,7 @@ const Board = ({ gameId, gameState, setGameState }) => {
     const getPieceSymbol = (type, color) => {
         if (!type) return "";
         const symbols = {
-            WHITE: { KING: "♔", QUEEN: "♕", ROOK: "♖", BISHOP: "♗", KNIGHT: "♘", PAWN: "♙" },
+            WHITE: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
             BLACK: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
             RED:   { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" }
         };
@@ -92,8 +92,8 @@ const Board = ({ gameId, gameState, setGameState }) => {
         <div className="game-container">
             {/* 1. LEFT SIDE: THE BOARD */}
             <div className="board-section">
-                <HexGrid width="100%" height="100%" viewBox="-60 -60 120 120">
-                    <Layout size={{ x: 5, y: 5 }} flat={false} spacing={1.0} origin={{ x: 0, y: 0 }}>
+                <HexGrid width="120%" height="120%" viewBox="-80 -80 160 160">
+                    <Layout size={{ x: 4.2, y: 4.2 }} flat={false} spacing={1.02} origin={{ x: 0, y: 0 }}>
                         {gameState.board.map((cell, i) => {
                             const isTarget = validMoves.some(m => m.q === cell.q && m.r === cell.r);
                             return (

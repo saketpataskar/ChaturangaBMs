@@ -25,7 +25,7 @@ public class Game {
         this.gameId = UUID.randomUUID().toString();
 
         // Initialize Board (Radius 6 for 3-player)
-        this.board = new HexBoard(7);
+        this.board = new HexBoard(8);
         new HexBoardInitializer(this.board).initialize();
 
         // White always starts
