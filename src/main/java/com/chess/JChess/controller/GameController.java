@@ -11,10 +11,12 @@ import com.chess.JChess.model.dto.HexCellDTO;
 import com.chess.JChess.model.dto.ValidMovesRequest;
 
 import java.util.List;
+import java.util.Map;
 
+//Commit for Milestone1-CCD
 @RestController
 @RequestMapping("/api/game")
-@CrossOrigin(origins = "http://localhost:3000") // Allow React frontend to access
+@CrossOrigin(origins = "http://localhost:3000")
 public class GameController {
 
     private final GameService gameService;
@@ -28,8 +30,12 @@ public class GameController {
      * Endpoint: POST /api/game/create
      */
     @PostMapping("/create")
-    public ResponseEntity<String> createGame() {
-        Game game = gameService.createGame();
+    public ResponseEntity<String> createGame(@RequestBody Map<String, String> payload) {
+
+        String white = payload.getOrDefault("white", "Player White");
+        String black = payload.getOrDefault("black", "Player Black");
+        String red   = payload.getOrDefault("red", "Player Red");
+        Game game = gameService.createGame(white, black, red);
         return ResponseEntity.ok(game.getGameId());
     }
 
@@ -49,7 +55,10 @@ public class GameController {
                 game.getBoard().toDTO(),
                 game.getCurrentTurn(),
                 game.getStatus(),
-                null // Winner logic not yet implemented in Game model
+                null,
+                game.getWhitePlayerName(),
+                game.getBlackPlayerName(),
+                game.getRedPlayerName()
         );
 
         return ResponseEntity.ok(dto);
