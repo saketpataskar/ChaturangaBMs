@@ -87,8 +87,12 @@ const Board = () => {
 
     const getPieceSymbol = (type, color) => {
         if (!type) return "";
+
+        // --- FIX: FORCE SOLID SYMBOLS FOR EVERYONE ---
+
         const symbols = {
-            WHITE: { KING: "♔", QUEEN: "♕", ROOK: "♖", BISHOP: "♗", KNIGHT: "♘", PAWN: "♙" },
+            // Notice: WHITE now uses the same Solid symbols as BLACK/RED
+            WHITE: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
             BLACK: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
             RED:   { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" }
         };

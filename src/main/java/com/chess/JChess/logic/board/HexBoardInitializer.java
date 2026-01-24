@@ -16,41 +16,24 @@ public class HexBoardInitializer {
     }
 
     private void setupSymmetricPieces() {
-        int rBack = board.getRadius();       // 7
-        int rPawn1 = board.getRadius() - 1;  // 6
-        int rPawn2 = board.getRadius() - 2;  // 5
+        int rBack = board.getRadius();
+        int rPawn1 = board.getRadius() - 1;
+        int rPawn2 = board.getRadius() - 2;
 
         for (int q = -board.getRadius(); q <= 1; q++) {
             int sBack = -q - rBack;
             int sPawn1 = -q - rPawn1;
-
-            // --- 1. SET PIECE COLORS CORRECTLY HERE ---
-
-            // Rotation 0 (Bottom): Should be WHITE
             placePieceSet(q, rBack, sBack, PieceColor.WHITE, 0);
-
-            // Rotation 1 (Top-Left): Should be BLACK
             placePieceSet(q, rBack, sBack, PieceColor.BLACK, 1);
-
-            // Rotation 2 (Top-Right): Should be RED
             placePieceSet(q, rBack, sBack, PieceColor.RED, 2);
 
-            // --- 2. SET PAWN COLORS CORRECTLY HERE ---
-
-            // Rotation 0 (Bottom): WHITE Pawns
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.WHITE, 0);
-
-            // Rotation 1 (Top-Left): BLACK Pawns
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.BLACK, 1);
-
-            // Rotation 2 (Top-Right): RED Pawns
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.RED, 2);
         }
 
-        // --- Loop 2: Second Pawn Rank ---
         for (int q = -board.getRadius(); q <= 2; q++) {
             int sPawn2 = -q - rPawn2;
-
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.WHITE, 0);
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.BLACK, 1);
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.RED, 2);
