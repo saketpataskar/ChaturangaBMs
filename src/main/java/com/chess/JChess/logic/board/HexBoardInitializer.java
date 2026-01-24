@@ -23,9 +23,6 @@ public class HexBoardInitializer {
         for (int q = -board.getRadius(); q <= 1; q++) {
             int sBack = -q - rBack;
             int sPawn1 = -q - rPawn1;
-
-            // --- REVERTED TO ORIGINAL LOGIC ---
-            // South (0) is WHITE. North-West (1) is BLACK.
             placePieceSet(q, rBack, sBack, PieceColor.WHITE, 0);
             placePieceSet(q, rBack, sBack, PieceColor.BLACK, 1);
             placePieceSet(q, rBack, sBack, PieceColor.RED, 2);

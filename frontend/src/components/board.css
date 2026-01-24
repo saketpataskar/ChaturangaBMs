@@ -26,39 +26,37 @@ html, body, #root {
 }
 
 /* The 3-Color Pattern */
-.cell-white polygon {
-    fill: #e0e0e0; /* Off-white */
+/* board.css */
+
+/* --- FORCE COLOR ASSIGNMENT --- */
+
+/* Top-Left Region (Where Black Pieces sit) -> Make this GREY */
+.cell.grid-color-0 polygon {
+    fill: #e0e0e0 !important;
 }
 
-.cell-grey polygon {
-    fill: #888888; /* Medium grey */
+
+.cell.grid-color-1 polygon {
+    fill: #888888 !important;
 }
 
-.cell-black polygon {
-    fill: #444444; /* Dark grey/black */
+
+.cell.grid-color-2 polygon {
+    fill: #444444 !important;
 }
 
-/* --- HIGHLIGHTS (Override base colors) --- */
 
-/* Hover effect */
 .cell:hover polygon {
-    fill-opacity: 0.6; /* Slight darkening on hover */
-    cursor: pointer;
+    fill-opacity: 0.6;
 }
-
-/* Selected Piece */
 .cell.selected polygon {
-    fill: #ffd700 !important; /* Gold */
-    fill-opacity: 1;
+    fill: #ffd700 !important;
 }
-
-/* Valid Move Destination */
 .cell.valid-move polygon {
-    fill: #2e7d32 !important; /* Green */
-    fill-opacity: 0.8;
+    fill: #2e7d32 !important;
 }
 
-/* --- PIECE COLORS --- */
+
 svg g text {
     font-size: 0.45rem;
     text-anchor: middle;
