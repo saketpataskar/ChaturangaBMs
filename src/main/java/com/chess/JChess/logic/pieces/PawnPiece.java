@@ -13,7 +13,6 @@ import java.util.List;
 
 public class PawnPiece extends BasePiece {
 
-    // Tracks if this specific pawn has ever moved
     @Getter @Setter
     private boolean hasMoved = false;
 
@@ -21,7 +20,6 @@ public class PawnPiece extends BasePiece {
         super(color, PieceType.PAWN);
     }
 
-    // Helper to check if it's the very first move
     public boolean isFirstMove() {
         return !hasMoved;
     }
@@ -29,67 +27,66 @@ public class PawnPiece extends BasePiece {
     @Override
     public List<HexPosition> generateMoves(HexBoard board, HexPosition from) {
         List<HexPosition> moves = new ArrayList<>();
+        List<HexDirection> moveDirs = getMoveDirections();
+        List<HexDirection> capDirs = getCaptureDirections();
 
-        // 1. Get Directions
-        HexDirection forward = getForwardDirection();
-        List<HexDirection> captures = getCaptureDirections();
+        // 1. MOVEMENT (Forking V-Shape)
+        for (HexDirection dir : moveDirs) {
+            HexPosition oneStep = from.add(dir.getVector());
 
-        // 2. CHECK SINGLE STEP
-        HexPosition oneStep = from.add(forward.getVector());
-        boolean canMoveOneStep = false;
+            // Single Step: Must be valid and empty
+            if (board.isValidPosition(oneStep) && !board.isOccupied(oneStep)) {
+                moves.add(oneStep);
 
-        // Is the single step inside the board AND empty?
-        if (board.isValidPosition(oneStep) && !board.isOccupied(oneStep)) {
-            moves.add(oneStep);
-            canMoveOneStep = true;
-        }
-
-        // 3. CHECK DOUBLE STEP (Crucial Logic)
-        // Must be: First Move + Single Step was clear + Double Step is empty
-        if (isFirstMove() && canMoveOneStep) {
-            HexPosition twoStep = oneStep.add(forward.getVector());
-
-            if (board.isValidPosition(twoStep) && !board.isOccupied(twoStep)) {
-                moves.add(twoStep); // <--- This adds the move to the "Allowed" list
-            }
-        }
-
-        // 4. CHECK CAPTURES
-        for (HexDirection capDir : captures) {
-            HexPosition target = from.add(capDir.getVector());
-            // Must be inside board + occupied by enemy
-            if (board.isValidPosition(target)) {
-                if (board.isOccupied(target) &&
-                        board.getPiece(target).getColor() != this.color) {
-                    moves.add(target);
+                // Double Step: Only on first move, extending the SAME direction
+                if (isFirstMove()) {
+                    HexPosition twoStep = oneStep.add(dir.getVector());
+                    if (board.isValidPosition(twoStep) && !board.isOccupied(twoStep)) {
+                        moves.add(twoStep);
+                    }
                 }
             }
         }
 
+        // 2. CAPTURES (Diagonal Forward)
+        for (HexDirection dir : capDirs) {
+            HexPosition target = from.add(dir.getVector());
+            if (board.isValidPosition(target)) {
+                // Must be occupied by an enemy
+                if (board.isOccupied(target) && board.getPiece(target).getColor() != this.color) {
+                    moves.add(target);
+                }
+            }
+        }
         return moves;
     }
 
-    // Keep your isValidMove for the frontend highlighting
     @Override
     public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
-        // Simple delegating to generateMoves ensures they NEVER disagree
-        List<HexPosition> allowed = generateMoves(board, start);
-        return allowed.contains(end);
+        return generateMoves(board, start).contains(end);
     }
 
-    private HexDirection getForwardDirection() {
+    // --- FIXED DIRECTIONS (Creates the V-Shape Fork) ---
+    private List<HexDirection> getMoveDirections() {
         return switch (color) {
-            case WHITE -> HexDirection.NORTH;
-            case BLACK -> HexDirection.SOUTH;
-            case RED   -> HexDirection.SOUTH_WEST;
+            // WHITE (Bottom): Moves Up (N) and Up-Right (NE)
+            // (Previous NW was blocked by the neighbor pawn)
+            case WHITE -> List.of(HexDirection.NORTH,      HexDirection.NORTH_EAST);
+
+            // BLACK (Top-Left): Rotated 120° -> Moves South-East and South
+            case BLACK -> List.of(HexDirection.SOUTH_EAST, HexDirection.SOUTH);
+
+            // RED (Top-Right): Rotated 240° -> Moves South-West and North-West
+            case RED   -> List.of(HexDirection.SOUTH_WEST, HexDirection.NORTH_WEST);
         };
     }
 
     private List<HexDirection> getCaptureDirections() {
+        // Captures remain on the diagonals
         return switch (color) {
-            case WHITE -> List.of(HexDirection.NORTH_WEST, HexDirection.NORTH_EAST);
-            case BLACK -> List.of(HexDirection.SOUTH_WEST, HexDirection.SOUTH_EAST);
-            case RED   -> List.of(HexDirection.NORTH_WEST, HexDirection.SOUTH);
+            case WHITE -> List.of(HexDirection.DIAG_NORTH_WEST, HexDirection.DIAG_NORTH_EAST);
+            case BLACK -> List.of(HexDirection.DIAG_EAST,       HexDirection.DIAG_SOUTH_EAST);
+            case RED   -> List.of(HexDirection.DIAG_SOUTH_WEST, HexDirection.DIAG_WEST);
         };
     }
 }
