@@ -16,33 +16,27 @@ public class HexBoardInitializer {
     }
 
     private void setupSymmetricPieces() {
-        int rBack = board.getRadius();       // 7
-        int rPawn1 = board.getRadius() - 1;  // 6 (First row of pawns)
-        int rPawn2 = board.getRadius() - 2;  // 5 (Second row of pawns)
+        int rBack = board.getRadius();
+        int rPawn1 = board.getRadius() - 1;
+        int rPawn2 = board.getRadius() - 2;
 
-        // --- Loop 1: Back Rank and First Pawn Rank ---
-        // The 'q' range for these ranks is from -7 to 1
         for (int q = -board.getRadius(); q <= 1; q++) {
             int sBack = -q - rBack;
             int sPawn1 = -q - rPawn1;
 
-            // Place Main Pieces on the back rank
+            // --- REVERTED TO ORIGINAL LOGIC ---
+            // South (0) is WHITE. North-West (1) is BLACK.
             placePieceSet(q, rBack, sBack, PieceColor.WHITE, 0);
             placePieceSet(q, rBack, sBack, PieceColor.BLACK, 1);
             placePieceSet(q, rBack, sBack, PieceColor.RED, 2);
 
-            // Place the first row of pawns
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.WHITE, 0);
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.BLACK, 1);
             placePawnRotated(q, rPawn1, sPawn1, PieceColor.RED, 2);
         }
 
-        // --- Loop 2: Second Pawn Rank ---
-        // This rank is wider, so 'q' goes from -7 to 2
         for (int q = -board.getRadius(); q <= 2; q++) {
             int sPawn2 = -q - rPawn2;
-
-            // Place the second row of pawns
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.WHITE, 0);
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.BLACK, 1);
             placePawnRotated(q, rPawn2, sPawn2, PieceColor.RED, 2);
