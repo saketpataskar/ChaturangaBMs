@@ -3,8 +3,8 @@ package com.chess.JChess.logic.pieces;
 import com.chess.JChess.logic.board.HexBoard;
 import com.chess.JChess.logic.board.HexDirection;
 import com.chess.JChess.logic.board.HexPosition;
-import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.PieceType;
+import com.chess.JChess.model.dto.PieceColor;
+import com.chess.JChess.model.dto.PieceType;
 import lombok.Getter;
 import lombok.Setter;
 

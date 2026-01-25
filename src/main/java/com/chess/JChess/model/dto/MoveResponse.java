@@ -1,6 +1,5 @@
 package com.chess.JChess.model.dto;
 
-import com.chess.JChess.model.PieceType;
 import java.util.List;
 
 /**
