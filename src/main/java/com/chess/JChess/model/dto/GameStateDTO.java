@@ -1,6 +1,5 @@
 package com.chess.JChess.model.dto;
 
-import com.chess.JChess.model.PieceColor;
 import java.util.List;
 
 public record GameStateDTO(

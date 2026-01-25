@@ -1,4 +1,4 @@
-package com.chess.JChess.model;
+package com.chess.JChess.model.dto;
 
 public enum PieceType {
 

@@ -1,7 +1,4 @@
-package com.chess.JChess.model;
-import com.chess.JChess.model.PieceType;
-import com.chess.JChess.model.PieceColor;
-
+package com.chess.JChess.model.dto;
 
 
 /**

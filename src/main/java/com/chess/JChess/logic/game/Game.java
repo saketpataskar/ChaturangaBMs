@@ -3,7 +3,7 @@ package com.chess.JChess.logic.game;
 import com.chess.JChess.logic.board.HexBoard;
 import com.chess.JChess.logic.board.HexBoardInitializer;
 import com.chess.JChess.model.dto.GameStatus;
-import com.chess.JChess.model.PieceColor;
+import com.chess.JChess.model.dto.PieceColor;
 import lombok.Getter;
 import lombok.Setter;
 

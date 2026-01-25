@@ -1,8 +1,5 @@
 package com.chess.JChess.model.dto;
 
-import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.PieceType;
-
 public class HexCellDTO {
 
     private int q;

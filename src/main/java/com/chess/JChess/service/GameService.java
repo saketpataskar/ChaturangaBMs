@@ -5,17 +5,12 @@ import com.chess.JChess.logic.board.HexBoard;
 import com.chess.JChess.logic.board.HexCell;
 import com.chess.JChess.logic.board.HexPosition;
 import com.chess.JChess.logic.pieces.BasePiece;
-import com.chess.JChess.logic.pieces.KingPiece;
-import com.chess.JChess.model.dto.GameStatus;
-import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.dto.MoveRequest;
-import com.chess.JChess.model.dto.MoveResponse;
+import com.chess.JChess.model.dto.*;
 import com.chess.JChess.movement.MoveGenerator;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import com.chess.JChess.model.dto.HexCellDTO;
 
 @Service
 public class GameService {
@@ -169,7 +164,7 @@ public class GameService {
     private HexPosition findKing(HexBoard board, PieceColor color) {
         for (HexCell cell : board.getCells().values()) {
             if (!cell.isEmpty()
-                    && cell.getPiece().getType() == com.chess.JChess.model.PieceType.KING
+                    && cell.getPiece().getType() == PieceType.KING
                     && cell.getPiece().getColor() == color) {
                 return cell.getPosition();
             }

@@ -1,7 +1,7 @@
 package com.chess.JChess.logic.board;
 
 import com.chess.JChess.logic.pieces.*;
-import com.chess.JChess.model.PieceColor;
+import com.chess.JChess.model.dto.PieceColor;
 
 public class HexBoardInitializer {
 

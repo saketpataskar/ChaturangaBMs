@@ -4,8 +4,8 @@ import com.chess.JChess.logic.board.HexBoard;
 import com.chess.JChess.logic.board.HexDirection;
 import com.chess.JChess.logic.board.HexPosition;
 import com.chess.JChess.logic.board.HexUtils;
-import com.chess.JChess.model.PieceColor;
-import com.chess.JChess.model.PieceType;
+import com.chess.JChess.model.dto.PieceColor;
+import com.chess.JChess.model.dto.PieceType;
 
 import java.util.ArrayList;
 import java.util.List;
