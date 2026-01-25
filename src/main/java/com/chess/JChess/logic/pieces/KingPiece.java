@@ -19,9 +19,7 @@ public class KingPiece extends BasePiece {
     public List<HexPosition> generateMoves(HexBoard board, HexPosition from) {
         List<HexPosition> moves = new ArrayList<>();
 
-        // GLINSKI RULE: King moves 1 step ORTHOGONALLY only (6 directions).
-        // Do not use HexDirection.ALL or HexUtils.neighbors here.
-        for (HexDirection dir : HexDirection.ORTHOGONAL) {
+        for (HexDirection dir : HexDirection.values()) {
 
             HexPosition target = from.add(dir.getVector());
 
@@ -43,9 +41,9 @@ public class KingPiece extends BasePiece {
 
     @Override
     public boolean isValidMove(HexBoard board, HexPosition start, HexPosition end) {
-        int distance = (Math.abs(start.q() - end.q())
-                + Math.abs(start.r() - end.r())
-                + Math.abs(start.s() - end.s())) / 2;
-        return distance == 1;
+        // FIX: Don't check distance == 1.
+        // Diagonals are distance 2 in Hex grids, but linear moves of 2 are invalid.
+        // The safest check is to simply ask: "Is this move in my list of generated moves?"
+        return generateMoves(board, start).contains(end);
     }
 }
