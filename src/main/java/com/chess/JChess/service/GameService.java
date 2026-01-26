@@ -74,9 +74,12 @@ public class GameService {
         game.getBoard().placePiece(to, piece);
         game.getBoard().removePiece(from);
 
-        // Mark Pawn as Moved
+
         if (piece instanceof com.chess.JChess.logic.pieces.PawnPiece) {
             ((com.chess.JChess.logic.pieces.PawnPiece) piece).setHasMoved(true);
+        }
+        else if (piece instanceof com.chess.JChess.logic.pieces.SuperPawnPiece) {
+            ((com.chess.JChess.logic.pieces.SuperPawnPiece) piece).setHasMoved(true);
         }
 
         // --- POST MOVE LOGIC ---
@@ -106,14 +109,13 @@ public class GameService {
     private PieceColor getNextPlayer(PieceColor current) {
         return switch (current) {
             case WHITE -> PieceColor.BLACK;
-            case BLACK -> PieceColor.RED;   // Updated to RED
+            case BLACK -> PieceColor.RED;
             case RED   -> PieceColor.WHITE;
         };
     }
 
     /**
-     * Simulation: "Try" the move on a temp board, check for check, then revert?
-     * OR simply move, check, and undo. We will use Move-Check-Undo.
+     * Simulation: "Try" the move on a temp board, check for check, then revert
      */
     private boolean wouldLeaveKingInCheck(HexBoard board, HexPosition from, HexPosition to, PieceColor color) {
         BasePiece movingPiece = board.getPiece(from);
@@ -146,9 +148,6 @@ public class GameService {
         if (kingPos == null) return true; // Should never happen unless King is dead
 
         // 2. See if ANY enemy piece can attack that position
-        // We iterate over all cells, find enemies, and see if they can hit the King.
-        // Optimization: In a real engine, we'd cache piece locations.
-
         for (HexCell cell : board.getCells().values()) { // Access map values directly
             if (!cell.isEmpty() && cell.getPiece().getColor() != kingColor) {
                 // It's an enemy. Can they hit the king?
@@ -182,7 +181,6 @@ public class GameService {
             return Collections.emptyList();
         }
 
-        // --- FIX: Get the piece object so we can pass it to the validator ---
         BasePiece piece = board.getPiece(startPos);
         List<HexCellDTO> validMoves = new ArrayList<>();
 
@@ -193,8 +191,7 @@ public class GameService {
             // Skip moving to self
             if (targetPos.equals(startPos)) continue;
 
-            // 3. Check validity using the helper method below
-            // Note: We pass 'piece' here now!
+            // 3. Check validity
             boolean isPossible = checkMoveValidity(game, piece, startPos, targetPos);
 
             if (isPossible) {
@@ -211,7 +208,6 @@ public class GameService {
         return validMoves;
     }
 
-    // --- ADD THIS HELPER METHOD ---
     private boolean checkMoveValidity(Game game, BasePiece piece, HexPosition start, HexPosition end) {
         // 1. General Rule: Cannot capture your own piece
         BasePiece targetPiece = game.getBoard().getPiece(end);
@@ -220,7 +216,6 @@ public class GameService {
         }
 
         // 2. Specific Rule: Delegate to the piece's own logic
-        // This calls the abstract method we added to BasePiece earlier
         return piece.isValidMove(game.getBoard(), start, end);
     }
 }

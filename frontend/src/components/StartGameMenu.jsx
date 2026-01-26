@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 const StartGameMenu = ({ onStartGame }) => {
 
     const [names, setNames] = useState({
-        white: "Player White",
-        black: "Player Black",
-        red: "Player Red"
+        white: "",
+        black: "",
+        red: ""
     });
 
     const handleChange = (e) => {
