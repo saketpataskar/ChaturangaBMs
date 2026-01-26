@@ -15,7 +15,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 public class GameSteps {
     private WebDriver driver;
     private HexBoardPage boardPage;
-    private static final int DEMO_DELAY_MS = 1500;
+    private static final int DEMO_DELAY_MS = 1500; //for slowing down automation
 
     @Before
     public void setup() {
