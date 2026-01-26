@@ -30,8 +30,7 @@ COPY src ./src
 # CRITICAL STEP: Copy React build artifacts to Spring Boot's static folder
 # This makes Spring Boot serve the React app at the root URL
 # Note: Ensure your React build output folder is 'build'. If using Vite, change to 'dist'
-COPY --from=frontend-build /app/frontend/build ./src/main/resources/static
-
+COPY --from=frontend-build /app/frontend/dist ./src/main/resources/static
 # Build the JAR, skipping tests (tests were already run in CI)
 RUN mvn clean package -DskipTests
 
