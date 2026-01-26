@@ -54,4 +54,48 @@ public class HexBoardPage {
         WebElement turnIndicator = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("current-turn-name")));
         return turnIndicator.getText();
     }
+
+    // ... existing code ...
+
+    public void enterPlayerNames(String whiteName, String blackName, String redName) {
+        // Find inputs by 'name' attribute
+        WebElement whiteInput = driver.findElement(By.name("white"));
+        WebElement blackInput = driver.findElement(By.name("black"));
+        WebElement redInput = driver.findElement(By.name("red"));
+
+        // Clear existing text and type new names
+        whiteInput.clear();
+        whiteInput.sendKeys(whiteName);
+
+        blackInput.clear();
+        blackInput.sendKeys(blackName);
+
+        redInput.clear();
+        redInput.sendKeys(redName);
+    }
+
+    public void clickStartButton() {
+        WebElement startButton = wait.until(
+                ExpectedConditions.elementToBeClickable(By.xpath("//button[text()='Start Battle']"))
+        );
+        startButton.click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("current-turn-name")));
+    }
+
+
+    //Check if a specific hex is selected
+    public boolean isHexSelected(int q, int r, int s) {
+        String hexId = "hex-" + q + "-" + r + "-" + s;
+        try {
+            WebElement hex = driver.findElement(By.id(hexId));
+            String classAttribute = hex.getAttribute("class");
+            // React-hexgrid usually adds a 'selected' class
+            return classAttribute != null && classAttribute.contains("selected");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+
 }
