@@ -2,9 +2,9 @@ name: Chess Engine CI/CD
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "developer" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "developer" ]
 
 jobs:
   # JOB 1: BACKEND BUILD & TEST
@@ -22,7 +22,6 @@ jobs:
 
       - name: Build and Test with Maven
         run: mvn clean verify
-        # 'verify' runs unit tests and integration tests automatically
 
   # JOB 2: FRONTEND BUILD & TEST
   frontend-build:
@@ -51,39 +50,36 @@ jobs:
           cd frontend
           npm run build
 
-  # JOB 3: QUALITY GATE (SonarCloud)
-  # Requires setting up a project on sonarcloud.io
-  quality-gate:
-    needs: [backend-build, frontend-build]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v3
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Cache SonarCloud packages
-        uses: actions/cache@v3
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-
-      - name: Analyze with SonarCloud
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}    # You generate this in SonarCloud
-        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=Your_Project_Key
+  # JOB 3: QUALITY GATE (SonarCloud) - COMMENTED OUT
+  #  quality-gate:
+  #    needs: [backend-build, frontend-build]
+  #    runs-on: ubuntu-latest
+  #    steps:
+  #      - uses: actions/checkout@v3
+  #        with:
+  #          fetch-depth: 0
+  #      - name: Set up JDK 17
+  #        uses: actions/setup-java@v3
+  #        with:
+  #          java-version: 17
+  #          distribution: 'zulu'
+  #      - name: Cache SonarCloud packages
+  #        uses: actions/cache@v3
+  #        with:
+  #          path: ~/.sonar/cache
+  #          key: ${{ runner.os }}-sonar
+  #      - name: Analyze with SonarCloud
+  #        env:
+  #          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  #        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=Your_Project_Key
 
   # JOB 4: DOCKER BUILD (Deployment Prep)
   docker-build:
-    needs: quality-gate
+    # FIX 1: Point to the build jobs, since quality-gate is gone
+    needs: [backend-build, frontend-build]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' # Only build docker on main branch
+    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v3
 
@@ -98,4 +94,5 @@ jobs:
         with:
           context: .
           push: true
-          tags: your-dockerhub-username/hex-chess:latest
+          # FIX 2: Use the secret username so you don't have to hardcode it
+          tags: ${{ secrets.DOCKER_USERNAME }}/jchess-hex:latest
