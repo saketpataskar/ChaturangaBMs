@@ -8,6 +8,7 @@ public enum PieceType {
     BISHOP("B"),
     KNIGHT("N"),
     PAWN("P"),
+    SUPER_PAWN("S"),
 
     // If you add special 3‑player pieces later:
     // ARCHER("A"),

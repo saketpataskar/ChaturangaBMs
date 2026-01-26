@@ -62,12 +62,22 @@ const Board = ({ gameId, gameState, setGameState }) => {
         return 'WHITE';
     };
 
+
     const getPieceSymbol = (type, color) => {
         if (!type) return "";
         const symbols = {
-            WHITE: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
-            BLACK: { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" },
-            RED:   { KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞", PAWN: "♟" }
+            WHITE: {
+                KING: "♔", QUEEN: "♕", ROOK: "♖", BISHOP: "♗", KNIGHT: "♘",
+                PAWN: "♙", SUPER_PAWN: "♙"
+            },
+            BLACK: {
+                KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞",
+                PAWN: "♟", SUPER_PAWN: "♟"
+            },
+            RED:   {
+                KING: "♚", QUEEN: "♛", ROOK: "♜", BISHOP: "♝", KNIGHT: "♞",
+                PAWN: "♟", SUPER_PAWN: "♟"
+            }
         };
         return symbols[color]?.[type] || "?";
     };
@@ -90,12 +100,13 @@ const Board = ({ gameId, gameState, setGameState }) => {
 
     return (
         <div className="game-container">
-            {/* 1. LEFT SIDE: THE BOARD */}
             <div className="board-section">
                 <HexGrid width="120%" height="120%" viewBox="-80 -80 160 160">
                     <Layout size={{ x: 4.2, y: 4.2 }} flat={false} spacing={1.02} origin={{ x: 0, y: 0 }}>
                         {gameState.board.map((cell, i) => {
                             const isTarget = validMoves.some(m => m.q === cell.q && m.r === cell.r);
+                            const isSuperPawn = cell.pieceType === 'SUPER_PAWN';
+
                             return (
                                 <Hexagon
                                     key={i}
@@ -106,6 +117,7 @@ const Board = ({ gameId, gameState, setGameState }) => {
                                         ${selectedHex && selectedHex.q === cell.q && selectedHex.r === cell.r ? 'selected' : ''}
                                         ${isTarget ? 'valid-move' : ''}
                                         ${cell.pieceColor ? cell.pieceColor.toLowerCase() : ''}
+                                        ${isSuperPawn ? 'super-pawn' : ''}
                                     `}
                                     onClick={() => onHexClick(cell)}
                                 >
@@ -117,29 +129,21 @@ const Board = ({ gameId, gameState, setGameState }) => {
                 </HexGrid>
             </div>
 
-            {/* 2. RIGHT SIDE: THE SIDEBAR */}
             <div className="sidebar">
                 <h3 style={{ marginBottom: '10px', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px' }}>Current Turn</h3>
-
-                {/* UPDATED: Displays the Name (e.g. "Saket") instead of "WHITE" */}
                 <h1 style={{ marginTop: '0', marginBottom: '40px', color: getTurnColor(gameState.currentPlayer), fontSize: '2.5rem' }}>
                     {getCurrentName()}
                 </h1>
-
+                {/* ... Sidebar Player Rows ... */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>
-                    {/* White Player Row */}
                     <div style={{ display: 'flex', alignItems: 'center', opacity: gameState.currentPlayer === 'WHITE' ? 1 : 0.5 }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#fff', marginRight: '15px' }}></div>
                         <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>{gameState.whitePlayerName}</span>
                     </div>
-
-                    {/* Black Player Row */}
                     <div style={{ display: 'flex', alignItems: 'center', opacity: gameState.currentPlayer === 'BLACK' ? 1 : 0.5 }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#444', border: '1px solid #777', marginRight: '15px' }}></div>
                         <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>{gameState.blackPlayerName}</span>
                     </div>
-
-                    {/* Red Player Row */}
                     <div style={{ display: 'flex', alignItems: 'center', opacity: gameState.currentPlayer === 'RED' ? 1 : 0.5 }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ff3333', marginRight: '15px' }}></div>
                         <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>{gameState.redPlayerName}</span>
