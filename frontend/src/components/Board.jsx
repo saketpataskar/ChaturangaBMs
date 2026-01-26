@@ -105,11 +105,17 @@ const Board = ({ gameId, gameState, setGameState }) => {
                     <Layout size={{ x: 4.2, y: 4.2 }} flat={false} spacing={1.02} origin={{ x: 0, y: 0 }}>
                         {gameState.board.map((cell, i) => {
                             const isTarget = validMoves.some(m => m.q === cell.q && m.r === cell.r);
+
+                            // AUTOMATION: Generate Unique ID
+                            const hexId = `hex-${cell.q}-${cell.r}-${cell.s}`;
+
                             const isSuperPawn = cell.pieceType === 'SUPER_PAWN';
 
                             return (
                                 <Hexagon
                                     key={i}
+                                    // AUTOMATION: Add ID prop
+                                    id={hexId}
                                     q={cell.q} r={cell.r} s={cell.s}
                                     className={`
                                         cell
@@ -117,6 +123,7 @@ const Board = ({ gameId, gameState, setGameState }) => {
                                         ${selectedHex && selectedHex.q === cell.q && selectedHex.r === cell.r ? 'selected' : ''}
                                         ${isTarget ? 'valid-move' : ''}
                                         ${cell.pieceColor ? cell.pieceColor.toLowerCase() : ''}
+                                        ${cell.pieceType ? 'has-piece' : ''} 
                                         ${isSuperPawn ? 'super-pawn' : ''}
                                     `}
                                     onClick={() => onHexClick(cell)}
@@ -129,13 +136,20 @@ const Board = ({ gameId, gameState, setGameState }) => {
                 </HexGrid>
             </div>
 
+            {/* 2. RIGHT SIDE: THE SIDEBAR */}
             <div className="sidebar">
                 <h3 style={{ marginBottom: '10px', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px' }}>Current Turn</h3>
-                <h1 style={{ marginTop: '0', marginBottom: '40px', color: getTurnColor(gameState.currentPlayer), fontSize: '2.5rem' }}>
+
+                {/* AUTOMATION: Added ID "current-turn-name" to this H1 */}
+                <h1
+                    id="current-turn-name"
+                    style={{ marginTop: '0', marginBottom: '40px', color: getTurnColor(gameState.currentPlayer), fontSize: '2.5rem' }}
+                >
                     {getCurrentName()}
                 </h1>
-                {/* ... Sidebar Player Rows ... */}
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>
+                    {/* White Player Row */}
                     <div style={{ display: 'flex', alignItems: 'center', opacity: gameState.currentPlayer === 'WHITE' ? 1 : 0.5 }}>
                         <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#fff', marginRight: '15px' }}></div>
                         <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>{gameState.whitePlayerName}</span>
