@@ -2,9 +2,9 @@ name: Chess Engine CI/CD
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "developer" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "developer" ]
 
 jobs:
   # JOB 1: BACKEND BUILD & TEST
